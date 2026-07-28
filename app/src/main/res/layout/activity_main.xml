@@ -92,7 +92,10 @@
                 app:boxCornerRadiusBottomEnd="12dp"
                 app:boxCornerRadiusBottomStart="12dp"
                 app:boxCornerRadiusTopEnd="12dp"
-                app:boxCornerRadiusTopStart="12dp">
+                app:boxCornerRadiusTopStart="12dp"
+                app:boxBackgroundColor="@color/white"
+                app:boxStrokeColor="@color/blue"
+                app:hintTextColor="@color/navy">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/documentNumberInput"
@@ -100,7 +103,9 @@
                     android:layout_height="wrap_content"
                     android:inputType="textCapCharacters"
                     android:maxLength="9"
-                    android:singleLine="true" />
+                    android:singleLine="true"
+                    android:textColor="@color/navy"
+                    android:textColorHint="@color/navy" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <LinearLayout
@@ -116,7 +121,10 @@
                     android:layout_marginTop="8dp"
                     android:layout_marginEnd="6dp"
                     android:layout_weight="1"
-                    android:hint="Nacimiento AAMMDD">
+                    android:hint="Nacimiento AAMMDD"
+                    app:boxBackgroundColor="@color/white"
+                    app:boxStrokeColor="@color/blue"
+                    app:hintTextColor="@color/navy">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/birthDateInput"
@@ -124,7 +132,9 @@
                         android:layout_height="wrap_content"
                         android:inputType="number"
                         android:maxLength="6"
-                        android:singleLine="true" />
+                        android:singleLine="true"
+                        android:textColor="@color/navy"
+                        android:textColorHint="@color/navy" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
@@ -135,7 +145,10 @@
                     android:layout_marginStart="6dp"
                     android:layout_marginTop="8dp"
                     android:layout_weight="1"
-                    android:hint="Vencimiento AAMMDD">
+                    android:hint="Vencimiento AAMMDD"
+                    app:boxBackgroundColor="@color/white"
+                    app:boxStrokeColor="@color/blue"
+                    app:hintTextColor="@color/navy">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/expiryDateInput"
@@ -143,7 +156,9 @@
                         android:layout_height="wrap_content"
                         android:inputType="number"
                         android:maxLength="6"
-                        android:singleLine="true" />
+                        android:singleLine="true"
+                        android:textColor="@color/navy"
+                        android:textColorHint="@color/navy" />
                 </com.google.android.material.textfield.TextInputLayout>
             </LinearLayout>
 
@@ -169,28 +184,30 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
+                    android:orientation="vertical"
                     android:padding="16dp">
-
-                    <com.google.android.material.progressindicator.CircularProgressIndicator
-                        android:id="@+id/progress"
-                        android:layout_width="30dp"
-                        android:layout_height="30dp"
-                        android:visibility="gone"
-                        app:indicatorColor="@color/blue"
-                        app:trackThickness="3dp" />
 
                     <TextView
                         android:id="@+id/statusText"
-                        android:layout_width="0dp"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="12dp"
-                        android:layout_weight="1"
                         android:text="Completa la MRZ y autoriza la lectura."
                         android:textColor="@color/navy"
                         android:textSize="15sp"
                         android:textStyle="bold" />
+
+                    <com.google.android.material.progressindicator.LinearProgressIndicator
+                        android:id="@+id/progress"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:max="100"
+                        android:progress="0"
+                        android:visibility="gone"
+                        app:indicatorColor="@color/blue"
+                        app:trackColor="@color/sky"
+                        app:trackCornerRadius="4dp"
+                        app:trackThickness="8dp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 

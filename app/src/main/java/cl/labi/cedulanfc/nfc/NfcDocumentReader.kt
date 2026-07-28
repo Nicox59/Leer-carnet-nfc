@@ -57,6 +57,7 @@ class NfcDocumentReader(private val context: Context) {
                 accessKey.dateOfExpiry,
             )
 
+            onProgress("Negociando acceso seguro con el chip…")
             val paceSucceeded = tryPace(service, bacKey)
             service.sendSelectApplet(paceSucceeded)
             if (!paceSucceeded) {

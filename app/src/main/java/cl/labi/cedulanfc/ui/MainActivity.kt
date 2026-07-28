@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.provider.Settings
 import android.text.Editable
 import android.text.TextWatcher
+import android.util.Log
 import android.view.View
 import android.view.WindowManager
 import androidx.activity.result.contract.ActivityResultContracts
@@ -19,6 +20,7 @@ import cl.labi.cedulanfc.model.IdentityDocument
 import cl.labi.cedulanfc.model.MrzAccessKey
 import cl.labi.cedulanfc.nfc.NfcDocumentReader
 import cl.labi.cedulanfc.security.PseudonymousId
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -47,6 +49,7 @@ class MainActivity : AppCompatActivity(), NfcAdapter.ReaderCallback {
             binding.statusText.text =
                 "MRZ leída correctamente. Autoriza la lectura y acerca la cédula."
             updateReadyState()
+            binding.root.postDelayed(::enableNfcReaderMode, 300)
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -82,6 +85,21 @@ class MainActivity : AppCompatActivity(), NfcAdapter.ReaderCallback {
 
     override fun onResume() {
         super.onResume()
+        updateReadyState()
+    }
+
+    override fun onPostResume() {
+        super.onPostResume()
+        enableNfcReaderMode()
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) enableNfcReaderMode()
+    }
+
+    private fun enableNfcReaderMode() {
+        if (!hasWindowFocus() || isFinishing || isDestroyed) return
         nfcAdapter?.enableReaderMode(
             this,
             this,
@@ -92,26 +110,31 @@ class MainActivity : AppCompatActivity(), NfcAdapter.ReaderCallback {
                 putInt(NfcAdapter.EXTRA_READER_PRESENCE_CHECK_DELAY, 250)
             },
         )
-        updateReadyState()
+        Log.i(LOG_TAG, "NFC_READER_MODE_ENABLED")
     }
 
     override fun onPause() {
         nfcAdapter?.disableReaderMode(this)
+        Log.i(LOG_TAG, "NFC_READER_MODE_DISABLED")
         super.onPause()
     }
 
     override fun onTagDiscovered(tag: android.nfc.Tag) {
+        Log.i(LOG_TAG, "NFC_TAG_DETECTED techCount=${tag.techList.size}")
         val key = readyKey ?: return
         if (!reading.compareAndSet(false, true)) return
 
         runOnUiThread {
-            setBusy(true, "Cédula detectada. No la muevas durante la lectura…")
+            setBusy(true, "Cédula detectada. No la muevas.")
+            binding.progress.setProgressCompat(5, true)
             lifecycleScope.launch {
                 try {
+                    delay(350)
                     val document = NfcDocumentReader(applicationContext).read(tag, key) { message ->
-                        runOnUiThread { binding.statusText.text = message }
+                        runOnUiThread { updateReadingProgress(message) }
                     }
                     currentDocument = document
+                    binding.progress.setProgressCompat(100, true)
                     showDocument(document)
                 } catch (error: Exception) {
                     showError(error)
@@ -253,6 +276,11 @@ class MainActivity : AppCompatActivity(), NfcAdapter.ReaderCallback {
 
     private fun setBusy(busy: Boolean, message: String? = null) {
         binding.progress.visibility = if (busy) View.VISIBLE else View.GONE
+        if (busy) {
+            binding.progress.isIndeterminate = false
+        } else {
+            binding.progress.setProgressCompat(0, false)
+        }
         binding.scanMrzButton.isEnabled = !busy
         binding.clearButton.isEnabled = !busy
         binding.tokenButton.isEnabled = !busy
@@ -260,6 +288,27 @@ class MainActivity : AppCompatActivity(), NfcAdapter.ReaderCallback {
         if (!busy) {
             binding.statusText.setTextColor(ContextCompat.getColor(this, R.color.navy))
         }
+    }
+
+    private fun updateReadingProgress(stage: String) {
+        val progress = when {
+            stage.contains("Abriendo", ignoreCase = true) -> 12
+            stage.contains("acceso seguro", ignoreCase = true) -> 22
+            stage.contains("BAC", ignoreCase = true) -> 30
+            stage.contains("estructura", ignoreCase = true) -> 38
+            stage.contains("DG1", ignoreCase = true) -> 45
+            stage.contains("DG2", ignoreCase = true) -> 55
+            stage.contains("DG7", ignoreCase = true) -> 64
+            stage.contains("DG11", ignoreCase = true) -> 72
+            stage.contains("DG12", ignoreCase = true) -> 78
+            stage.contains("DG13", ignoreCase = true) -> 83
+            stage.contains("DG15", ignoreCase = true) -> 88
+            stage.contains("fotografía", ignoreCase = true) -> 93
+            stage.contains("integridad", ignoreCase = true) -> 97
+            else -> binding.progress.progress.coerceAtLeast(8)
+        }
+        binding.statusText.text = "$stage\nNo muevas la cédula."
+        binding.progress.setProgressCompat(progress, true)
     }
 
     private fun generateToken() {
@@ -312,5 +361,9 @@ class MainActivity : AppCompatActivity(), NfcAdapter.ReaderCallback {
         currentDocument = null
         readyKey = null
         super.onDestroy()
+    }
+
+    companion object {
+        private const val LOG_TAG = "CedulaNfc"
     }
 }

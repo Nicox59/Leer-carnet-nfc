@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Acceso Cédula NFC</string>
+    <string name="scanner_title">Escanea las 3 líneas MRZ del reverso</string>
+    <string name="scanner_hint">Mantén la cédula dentro del recuadro, sin reflejos.</string>
+</resources>

@@ -1,0 +1,4 @@
+-keep class org.jmrtd.** { *; }
+-keep class net.sf.scuba.** { *; }
+-dontwarn org.ejbca.cvc.**
+-dontwarn org.bouncycastle.**
